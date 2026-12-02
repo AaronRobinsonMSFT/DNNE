@@ -10,7 +10,7 @@ This work is inspired by work in the [Xamarin][xamarin_embed_link], [CoreRT][cor
 
 ### Minimum
 
-* [.NET 8.0](https://dotnet.microsoft.com/download) or greater.
+* [.NET 10.0](https://dotnet.microsoft.com/download) or greater.
 * [C99](https://en.cppreference.com/w/c/language/history) compatible compiler.
 * [Rust](https://www.rust-lang.org/tools/install) toolchain (optional, for Rust output).
 
@@ -255,7 +255,7 @@ DNNE can generate a [Cargo](https://doc.rust-lang.org/cargo/) crate instead of a
     ```toml
     [dependencies]
     # Update the path to match your build configuration and output directory.
-    myassembly-ne = { path = "../path/to/bin/Debug/net8.0/dnne-rust-crate" }
+    myassembly-ne = { path = "../path/to/bin/Debug/net10.0/dnne-rust-crate" }
     ```
 
 1) Use the exports from Rust:
