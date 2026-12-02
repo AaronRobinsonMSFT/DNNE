@@ -191,12 +191,20 @@ DNNE.targets
     AssemblyFile = "./$(DnneBuildTasksTFM)/DNNE.BuildTasks.dll"
     Condition="'$(DnneBuildExports)' == 'true'" />
 
+  <!--
+      Entry point for building the native exports. When the condition is false,
+      none of the targets in DependsOnTargets are run.
+  -->
   <Target
     Name="DnneBuildNativeExports"
     Condition="('$(DesignTimeBuild)' != 'true' OR '$(BuildingProject)' == 'true') AND '$(DnneSupportedTFM)' == 'true' AND '$(DnneBuildExports)' == 'true'"
+    AfterTargets="DnneGenerateNativeExports"
+    DependsOnTargets="DnnePrepareNativeExports;DnneBuildC99Exports;DnneBuildRustExports" />
+
+  <Target
+    Name="DnnePrepareNativeExports"
     Inputs="@(DnneNativeExportsInput)"
     Outputs="@(DnneNativeExportsInput->'$(DnneNativeExportsBinaryPath)%(OutputFileName)')"
-    AfterTargets="DnneGenerateNativeExports"
     DependsOnTargets="ResolvePackageAssets;ResolveFrameworkReferences">
     <Message Text="Building native exports binary from @(DnneGeneratedSourceFile)" Importance="$(DnneMSBuildLogging)" />
 
@@ -240,16 +248,13 @@ DNNE.targets
       <Output TaskParameter="Command" PropertyName="CompilerCmd" />
       <Output TaskParameter="CommandArguments" PropertyName="CompilerArgs" />
     </CreateCompileCommand>
-
-    <!-- The next target should be DnneBuildXXXXExports -->
   </Target>
 
 <Target
   Condition="'$(DnneLanguage)' == 'c99'"
   Name="DnneBuildC99Exports"
   Inputs="@(DnneNativeExportsInput)"
-  Outputs="@(DnneNativeExportsInput->'$(DnneNativeExportsBinaryPath)%(OutputFileName)')"
-  AfterTargets="DnneBuildNativeExports">
+  Outputs="@(DnneNativeExportsInput->'$(DnneNativeExportsBinaryPath)%(OutputFileName)')">
 
     <PropertyGroup>
       <CompilerCmd Condition="'$(DnneCompilerCommand)' != ''">$(DnneCompilerCommand)</CompilerCmd>
@@ -273,8 +278,7 @@ DNNE.targets
   Condition="'$(DnneLanguage)' == 'rust'"
   Name="DnneBuildRustExports"
   Inputs="@(DnneNativeExportsInput)"
-  Outputs="@(DnneNativeExportsInput->'$(DnneNativeExportsBinaryPath)dnne-rust-crate/%(OutputFileName)')"
-  AfterTargets="DnneBuildNativeExports">
+  Outputs="@(DnneNativeExportsInput->'$(DnneNativeExportsBinaryPath)dnne-rust-crate/%(OutputFileName)')">
 
     <!-- Rust: Copy over platform.rs to crate, other files were emitted by dnne-gen or CreateCompileCommand -->
     <Copy SourceFiles="$(DnnePlatformSourcePath)/platform.rs"

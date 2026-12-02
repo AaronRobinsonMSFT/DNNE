@@ -19,6 +19,8 @@
     <Message Condition="'$(BuildPackage)' == 'true'" Text="Building dnne-pkg" Importance="high" />
     <Exec Condition="'$(BuildPackage)' == 'true'" Command="dotnet build $([MSBuild]::NormalizePath($(DnnePkgDir))) -c $(Configuration)" />
 
+    <CallTarget Targets="TestSkippedNativeBuild" />
+
     <Message Text="Building ExportingAssembly (C99)" Importance="high" />
     <Exec Command="dotnet build $([MSBuild]::NormalizePath($(ExportingAssemblyDir))) -c $(Configuration) -p:DNNELanguage=c99" />
 
@@ -34,6 +36,21 @@
     <Message Text="Building ImportingProcess.Rust" Importance="high" />
     <Exec Command="cargo add --manifest-path $([MSBuild]::NormalizePath($(ImportingProcessRustDir)))/Cargo.toml --path $([MSBuild]::NormalizePath($(ExportingAssemblyDir)))/bin/$(Configuration)/$(DnneTargetFramework)/dnne-rust-crate" />
     <Exec Command="cargo build $(CargoFlags) --manifest-path $([MSBuild]::NormalizePath($(ImportingProcessRustDir)))/Cargo.toml" />
+  </Target>
+
+  <Target Name="TestSkippedNativeBuild">
+    <ItemGroup>
+      <_SkippedNativeBuild Include="DesignTimeC99" Language="c99" TestProperties="DesignTimeBuild=true;BuildingProject=false" />
+      <_SkippedNativeBuild Include="DesignTimeRust" Language="rust" TestProperties="DesignTimeBuild=true;BuildingProject=false" />
+      <_SkippedNativeBuild Include="DisabledC99" Language="c99" TestProperties="DnneBuildExports=false" />
+      <_SkippedNativeBuild Include="UnsupportedC99" Language="c99" TestProperties="DnneSupportedTFM=false" />
+      <_SkippedNativeBuild Include="UnsupportedRust" Language="rust" TestProperties="DnneSupportedTFM=false" />
+    </ItemGroup>
+
+    <Message Text="Testing skipped native build (%(_SkippedNativeBuild.Identity))" Importance="high" />
+    <MSBuild Projects="$(ExportingAssemblyDir)/ExportingAssembly.csproj"
+        Targets="DnneBuildNativeExports"
+        Properties="Configuration=$(Configuration);TargetFramework=$(DnneTargetFramework);DnneLanguage=%(_SkippedNativeBuild.Language);IntermediateOutputPath=$(MSBuildThisFileDirectory)obj/%(_SkippedNativeBuild.Identity)/;TargetDir=$(MSBuildThisFileDirectory)obj/%(_SkippedNativeBuild.Identity)/bin/;%(_SkippedNativeBuild.TestProperties)" />
   </Target>
 
 </Project>
