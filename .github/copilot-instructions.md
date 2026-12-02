@@ -20,7 +20,7 @@ dotnet test test/DNNE.UnitTests -p:BuildAsCPPWithMSVC=true
 dotnet test test/DNNE.UnitTests -p:BuildWithClangPP=true
 ```
 
-The test framework is **xUnit**. Tests target `net8.0` (and `net472` on Windows).
+The test framework is **xUnit**. Tests target `net10.0` (and `net472` on Windows).
 
 ## Architecture
 
@@ -30,7 +30,7 @@ The project has a pipeline architecture where each component feeds into the next
    - `ExportAttribute`, `C99DeclCodeAttribute`, `C99TypeAttribute` — for C99 output
    - `RustDeclCodeAttribute`, `RustTypeAttribute` — for Rust output
 
-2. **dnne-gen** (`src/dnne-gen/`) — CLI tool (.NET 8.0) that reads a compiled managed assembly via reflection, finds methods marked with `[UnmanagedCallersOnly]` or `[DNNE.Export]`, and generates native source code with the corresponding export signatures. Supports two output languages selected via `-l`:
+2. **dnne-gen** (`src/dnne-gen/`) — CLI tool (.NET 10.0) that reads a compiled managed assembly via reflection, finds methods marked with `[UnmanagedCallersOnly]` or `[DNNE.Export]`, and generates native source code with the corresponding export signatures. Supports two output languages selected via `-l`:
    - `c99` (default) — generates C99 source with `DNNE_API` macros, C preprocessor platform guards, and lazy-init function pointer wrappers.
    - `rust` — generates Rust source with `pub unsafe fn` wrappers intended for Rust callers (no `extern "C"` / `#[no_mangle]`), `AtomicPtr` lazy initialization, `#[cfg(target_os)]` platform guards, and `core::ffi` types.
 

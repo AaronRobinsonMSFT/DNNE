@@ -1,6 +1,6 @@
 <Project>
   <PropertyGroup>
-    <DnneTargetFramework>net8.0</DnneTargetFramework>
+    <DnneTargetFramework>net10.0</DnneTargetFramework>
     <DnneVersion>2.1.2</DnneVersion>
 
     <RepoRoot>$(MSBuildThisFileDirectory)/</RepoRoot>
