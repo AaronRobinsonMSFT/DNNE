@@ -145,7 +145,7 @@ mod sys {
         fn dlopen(filename: *const u8, flags: i32) -> *mut c_void;
         fn dlsym(handle: *mut c_void, symbol: *const u8) -> *mut c_void;
         fn dladdr(addr: *const c_void, info: *mut DlInfo) -> i32;
-        fn strlen(s: *const u8) -> usize;
+        fn strlen(s: *const core::ffi::c_char) -> usize;
 
         // errno access
         #[cfg(target_os = "linux")]
@@ -181,7 +181,7 @@ mod sys {
         if info.dli_fname.is_null() {
             return Err(-2);
         }
-        let len = strlen(info.dli_fname);
+        let len = strlen(info.dli_fname as *const core::ffi::c_char);
         if buffer.len() <= len {
             return Err(-3);
         }
